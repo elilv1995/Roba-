@@ -1,0 +1,885 @@
+<!-- ... existing code ... -->
+        <!-- Main Workspace -->
+        <main class="print-wrapper flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Mode Switcher Bar: Original Quote vs. Project Additions -->
+            <div class="no-print mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-2 rounded-2xl shadow-sm border border-roba-border">
+                <div class="flex flex-1 gap-2">
+                    <button type="button" id="mode-btn-quote" onclick="window.switchWorkspaceMode('quote')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-roba-dark text-roba-cream shadow-sm cursor-pointer">
+                        <i data-lucide="file-text" class="w-4 h-4 text-roba-amber"></i>
+                        <span>הצעת מחיר מקורית</span>
+                    </button>
+                    <button type="button" id="mode-btn-addition" onclick="window.switchWorkspaceMode('addition')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-roba-muted hover:text-roba-dark hover:bg-roba-sand cursor-pointer">
+                        <i data-lucide="file-plus" class="w-4 h-4 text-roba-amberDark"></i>
+                        <span>דף תוספות (במהלך הפרויקט)</span>
+                    </button>
+                </div>
+                <div id="mode-indicator-pill" class="text-[11px] font-bold bg-roba-sand text-roba-dark px-3 py-1.5 rounded-xl border border-roba-border text-center whitespace-nowrap">
+                    מצב פעיל: הצעה מקורית
+                </div>
+            </div>
+
+            <div class="flex flex-col xl:flex-row gap-6 items-start">
+
+                <!-- RIGHT (RTL): Editor Panel -->
+                <aside class="no-print w-full xl:w-[440px] flex-shrink-0 bg-white rounded-2xl shadow-sm border border-roba-border overflow-hidden">
+<!-- ... existing code ... -->
+                        <!-- Metadata -->
+                        <div id="quote-editor-sections" class="space-y-6">
+                        <div class="space-y-3">
+                            <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="hash" class="w-3.5 h-3.5 text-roba-amberDark"></i> פרטי מסמך
+                            </h3>
+<!-- ... existing code ... -->
+                        <!-- Notes -->
+                        <div class="space-y-2">
+                            <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="file-signature" class="w-3.5 h-3.5 text-roba-amberDark"></i> הערות ותנאי תשלום
+                            </h3>
+                            <textarea id="quoteNotes" rows="3" oninput="window.updatePreview()" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none resize-y"></textarea>
+                        </div>
+                        </div><!-- End #quote-editor-sections -->
+
+                        <!-- ==================== ADDITIONS EDITOR SECTIONS ==================== -->
+                        <div id="addition-editor-sections" class="hidden space-y-6">
+                            <!-- Copy Client Info Shortcut -->
+                            <button type="button" onclick="window.copyClientFromOriginal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-roba-cream hover:bg-roba-amber/30 text-roba-dark border border-roba-amber/40 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4 text-roba-amberDark"></i>
+                                העתק פרטי לקוח מההצעה המקורית
+                            </button>
+
+                            <!-- Addition Metadata -->
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <i data-lucide="hash" class="w-3.5 h-3.5 text-roba-amberDark"></i> פרטי נספח התוספות
+                                </h3>
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <div>
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">תוספת מס׳</label>
+                                        <input type="text" id="addNumber" value="01" oninput="window.updateAdditionPreview()" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none font-bold">
+                                    </div>
+                                    <div class="col-span-2">
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">תאריך הפקה</label>
+                                        <input type="date" id="addDate" oninput="window.updateAdditionPreview()" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-roba-dark mb-1">מתייחס להצעה מקורית מס׳</label>
+                                    <input type="text" id="addRefQuoteNumber" oninput="window.updateAdditionPreview()" placeholder="למשל: 1001" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none font-semibold">
+                                </div>
+                            </div>
+
+                            <hr class="border-roba-border">
+
+                            <!-- Addition Client Details -->
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-roba-amberDark"></i> פרטי הלקוח והפרויקט
+                                </h3>
+                                <div>
+                                    <label class="block text-xs font-medium text-roba-dark mb-1">שם הלקוח / חברה</label>
+                                    <input type="text" id="addClientName" oninput="window.updateAdditionPreview()" placeholder="למשל: ישראל ישראלי" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none">
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">טלפון</label>
+                                        <input type="tel" id="addClientPhone" oninput="window.updateAdditionPreview()" placeholder="050-0000000" dir="ltr" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none text-right">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">כתובת הפרויקט</label>
+                                        <input type="text" id="addProjectAddress" oninput="window.updateAdditionPreview()" placeholder="עיר, רחוב ומספר" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-roba-dark mb-1">כותרת / שלב הפרויקט</label>
+                                    <input type="text" id="addSubject" oninput="window.updateAdditionPreview()" placeholder="למשל: תוספות חשמל ותאורה בסלון" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none">
+                                </div>
+                            </div>
+
+                            <hr class="border-roba-border">
+
+                            <!-- Additions Line Items -->
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-roba-amberDark"></i> פירוט התוספות
+                                    </h3>
+                                    <button type="button" onclick="window.addAdditionItem()" class="text-xs font-bold text-roba-dark bg-roba-cream hover:bg-roba-amber/30 border border-roba-amber/40 px-3 py-1.5 rounded-xl flex items-center gap-1 transition-colors cursor-pointer">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> הוסף תוספת
+                                    </button>
+                                </div>
+                                <div id="addition-items-editor-container" class="space-y-3"></div>
+                            </div>
+
+                            <hr class="border-roba-border">
+
+                            <!-- Additions Discount & VAT -->
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <i data-lucide="calculator" class="w-3.5 h-3.5 text-roba-amberDark"></i> הנחה ומע״מ (תוספות)
+                                </h3>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="col-span-2">
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">הנחה (אופציונלי)</label>
+                                        <input type="number" id="addDiscountValue" min="0" step="any" oninput="window.updateAdditionPreview()" placeholder="0" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-roba-dark mb-1">סוג</label>
+                                        <select id="addDiscountType" onchange="window.updateAdditionPreview()" class="w-full px-2.5 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none bg-white font-semibold">
+                                            <option value="amount">₪</option>
+                                            <option value="percent">%</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <label class="flex items-center gap-3 p-3 bg-roba-sand rounded-xl border border-roba-border cursor-pointer hover:bg-roba-cream/40 transition-colors">
+                                    <input type="checkbox" id="addIncludeVat" checked onchange="window.updateAdditionPreview()" class="w-4 h-4 accent-[#2B2623] rounded cursor-pointer">
+                                    <div>
+                                        <span class="text-sm font-bold text-roba-dark block">כלול מע״מ (18%)</span>
+                                        <span class="text-[11px] text-roba-muted">חישוב נפרד רק עבור דף התוספות</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <hr class="border-roba-border">
+
+                            <!-- Additions Notes -->
+                            <div class="space-y-2">
+                                <h3 class="text-xs font-bold text-roba-muted uppercase tracking-wider flex items-center gap-1.5">
+                                    <i data-lucide="file-signature" class="w-3.5 h-3.5 text-roba-amberDark"></i> הערות ותנאי אישור התוספת
+                                </h3>
+                                <textarea id="addNotes" rows="3" oninput="window.updateAdditionPreview()" class="w-full px-3 py-2 text-sm border border-roba-border rounded-xl focus:ring-2 focus:ring-roba-amber outline-none resize-y"></textarea>
+                            </div>
+                        </div><!-- End #addition-editor-sections -->
+
+                    </div>
+                </aside>
+
+                <!-- LEFT (RTL): Live A4 Preview -->
+                <section class="flex-1 w-full flex justify-center">
+<!-- ... existing code ... -->
+                        </footer>
+                    </div>
+
+                    <!-- ==================== SEPARATE A4 PREVIEW: PROJECT ADDITIONS ==================== -->
+                    <div id="addition-document" class="hidden w-full max-w-[820px] bg-white rounded-2xl shadow-xl border border-roba-border overflow-hidden flex-col justify-between min-h-[1050px]">
+                        <div>
+                            <div class="h-2.5 bg-gradient-to-l from-roba-amber via-roba-amberDark to-roba-dark w-full"></div>
+
+                            <div class="p-6 sm:p-10 md:p-12">
+                                <!-- Header -->
+                                <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-7 border-b-2 border-roba-amber">
+                                    <div class="space-y-3">
+                                        <div class="inline-flex items-center justify-center max-w-full">
+                                            <img id="add-custom-logo-img" src="" alt="ROBA Logo" class="hidden max-h-28 max-w-[340px] w-auto h-auto object-contain rounded-xl bg-roba-dark/5 p-1">
+                                            <svg id="add-default-roba-svg" viewBox="0 0 420 156" preserveAspectRatio="xMidYMid meet" class="h-24 sm:h-28 w-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ROBA ביצוע וניהול שיפוצים">
+                                                <rect x="6" y="6" width="408" height="144" rx="28" fill="#2B2623" stroke="#FFFFFF" stroke-width="6"/>
+                                                <rect x="11" y="11" width="398" height="134" rx="24" fill="#2B2623" stroke="#F9EBDC" stroke-width="2.5"/>
+                                                <rect x="17" y="17" width="386" height="122" rx="19" fill="none" stroke="#D98E46" stroke-width="1" stroke-opacity="0.35"/>
+                                                <g transform="translate(56, 26)" direction="ltr">
+                                                    <rect x="0" y="0" width="21" height="54" rx="3" fill="#F9EBDC"/>
+                                                    <path d="M25 0 H45 C57 0 65 7 65 17.5 C65 28 57 34 45 34 H25 Z" fill="#F9EBDC"/>
+                                                    <rect x="24" y="19" width="42" height="3.5" fill="#2B2623"/>
+                                                    <path d="M25 37 H43 L66 54 H42 L25 41 Z" fill="#F9EBDC"/>
+                                                    <text x="82" y="47" fill="#F9EBDC" font-family="Heebo, Arial, sans-serif" font-weight="900" font-size="54" letter-spacing="3" direction="ltr" text-anchor="start">ROBA</text>
+                                                </g>
+                                                <text x="210" y="106" fill="#F9EBDC" font-family="Heebo, Assistant, sans-serif" font-weight="800" font-size="25" text-anchor="middle" direction="rtl" unicode-bidi="embed">ביצוע וניהול שיפוצים</text>
+                                                <line x1="68" y1="118" x2="352" y2="118" stroke="#D98E46" stroke-width="3" stroke-linecap="round"/>
+                                                <text x="210" y="138" fill="#F9EBDC" font-family="Heebo, Assistant, sans-serif" font-weight="500" font-size="15.5" text-anchor="middle" direction="rtl" unicode-bidi="embed">מהתוכנית ועד הפרט האחרון.</text>
+                                            </svg>
+                                        </div>
+
+                                        <div class="text-xs sm:text-sm text-roba-dark space-y-1 pt-1">
+                                            <p class="font-bold">ח.פ / עוסק: <span class="font-extrabold">315700302</span></p>
+                                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-roba-charcoal">
+                                                <span><strong class="text-roba-dark">אליהו לדיוב:</strong> <span dir="ltr" class="font-medium">058-687-1997</span></span>
+                                                <span><strong class="text-roba-dark">בניהו שמואל:</strong> <span dir="ltr" class="font-medium">050-333-3598</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full sm:w-auto min-w-[235px] bg-roba-sand p-4 rounded-xl border border-roba-amber/40 sm:text-left">
+                                        <div class="inline-block bg-roba-amber text-roba-dark text-[11px] font-extrabold px-3 py-1 rounded-full mb-3 tracking-wide">
+                                            נספח תוספות ושינויים במהלך הפרויקט
+                                        </div>
+                                        <div class="space-y-1.5 text-sm">
+                                            <div class="flex justify-between sm:justify-end gap-3">
+                                                <span class="text-roba-muted">תוספת מס׳:</span>
+                                                <span id="prev-addNumber" class="font-extrabold text-roba-dark">#01</span>
+                                            </div>
+                                            <div id="prev-addRef-row" class="flex justify-between sm:justify-end gap-3 hidden">
+                                                <span class="text-roba-muted">מתייחס להצעה מס׳:</span>
+                                                <span id="prev-addRefQuoteNumber" class="font-bold text-roba-amberDark">#1001</span>
+                                            </div>
+                                            <div class="flex justify-between sm:justify-end gap-3">
+                                                <span class="text-roba-muted">תאריך:</span>
+                                                <span id="prev-addDate" class="font-semibold text-roba-dark"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Client -->
+                                <div class="py-6 flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-roba-border/70">
+                                    <div>
+                                        <div class="text-[11px] font-bold text-roba-amberDark uppercase tracking-wider mb-1">לכבוד הלקוח/ה:</div>
+                                        <div id="prev-addClientName" class="text-lg font-extrabold text-roba-dark">לקוח/ה יקר/ה</div>
+                                        <div id="prev-addClientPhone" class="text-sm text-roba-charcoal mt-0.5 hidden" dir="ltr"></div>
+                                        <div id="prev-addProjectAddress" class="text-sm text-roba-muted mt-0.5 hidden"></div>
+                                    </div>
+
+                                    <div id="prev-addSubject-box" class="hidden sm:text-left max-w-xs">
+                                        <div class="text-[11px] font-bold text-roba-amberDark uppercase tracking-wider mb-1">שלב / כותרת התוספות:</div>
+                                        <div id="prev-addSubject" class="text-sm font-bold text-roba-dark bg-roba-cream/60 border border-roba-amber/30 px-3 py-1.5 rounded-lg"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Additions Table -->
+                                <div class="mt-6 overflow-x-auto">
+                                    <table class="w-full text-right border-collapse">
+                                        <thead>
+                                            <tr class="bg-roba-dark text-roba-cream text-xs sm:text-sm">
+                                                <th class="py-3 px-3 rounded-tr-lg font-semibold w-10 text-center">#</th>
+                                                <th class="py-3 px-3 font-semibold">מה התווסף (תיאור התוספת)</th>
+                                                <th class="py-3 px-3 font-semibold text-center w-24">שלב / תאריך</th>
+                                                <th class="py-3 px-3 font-semibold text-center w-16">כמות</th>
+                                                <th class="py-3 px-3 font-semibold text-left w-24">מחיר יח׳</th>
+                                                <th class="py-3 px-3 rounded-tl-lg font-semibold text-left w-28">סה״כ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prev-add-items-body" class="divide-y divide-roba-border text-sm"></tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Separate Totals for Additions -->
+                                <div class="print-avoid-break mt-8 flex justify-end">
+                                    <div class="w-full sm:w-80 bg-roba-sand p-5 rounded-xl border border-roba-amber/40 space-y-2.5">
+                                        <div class="flex justify-between text-sm text-roba-charcoal">
+                                            <span>סכום ביניים (תוספות):</span>
+                                            <span id="prev-add-subtotal" class="font-semibold">₪0.00</span>
+                                        </div>
+                                        <div id="prev-add-discount-row" class="hidden justify-between text-sm text-emerald-700">
+                                            <span id="prev-add-discount-label">הנחה:</span>
+                                            <span id="prev-add-discount-amount" class="font-semibold">-₪0.00</span>
+                                        </div>
+                                        <div id="prev-add-vat-row" class="flex justify-between text-sm text-roba-charcoal">
+                                            <span>מע״מ (18%):</span>
+                                            <span id="prev-add-vat-amount" class="font-semibold">₪0.00</span>
+                                        </div>
+                                        <div id="prev-add-vat-exempt-row" class="hidden justify-between text-xs text-roba-muted italic">
+                                            <span>מע״מ:</span>
+                                            <span>פטור / ללא מע״מ</span>
+                                        </div>
+                                        <div class="pt-3 border-t-2 border-roba-dark flex justify-between items-baseline">
+                                            <span class="text-base font-extrabold text-roba-dark">סה״כ תוספות לתשלום:</span>
+                                            <span id="prev-add-total" class="text-2xl font-black text-roba-dark">₪0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Notes & Client Approval Signature Box -->
+                                <div id="prev-add-notes-section" class="print-avoid-break mt-8 pt-4 border-t border-roba-border hidden">
+                                    <h3 class="text-xs font-bold text-roba-amberDark uppercase tracking-wider mb-1.5">הערות ותנאים:</h3>
+                                    <p id="prev-addNotes" class="text-sm text-roba-charcoal whitespace-pre-line leading-relaxed"></p>
+                                </div>
+
+                                <div class="print-avoid-break mt-8 bg-roba-sand/80 border border-roba-border rounded-xl p-5">
+                                    <h4 class="text-xs font-extrabold text-roba-dark mb-1">אישור הלקוח לתוספות ולעלויות המפורטות לעיל:</h4>
+                                    <p class="text-[11px] text-roba-muted mb-6">מסמך זה מהווה נספח נפרד להצעת המחיר המקורית ומאושר לביצוע בהתאם לפירוט ולמחירים שלעיל.</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-roba-dark">
+                                        <div class="border-b border-roba-dark/50 pb-2">שם המאשר/ת:</div>
+                                        <div class="border-b border-roba-dark/50 pb-2">תאריך אישור:</div>
+                                        <div class="border-b border-roba-dark/50 pb-2">חתימת הלקוח:</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer Details Footer -->
+                        <footer class="print-avoid-break px-6 sm:px-10 md:px-12 pb-8 pt-2">
+                            <div class="bg-roba-dark text-roba-cream rounded-xl p-5 border-r-4 border-roba-amber">
+                                <h3 class="text-xs sm:text-sm font-bold text-roba-amber flex items-center gap-2 mb-2.5">
+                                    <i data-lucide="landmark" class="w-4 h-4"></i>
+                                    פרטי בנק להעברה בנקאית
+                                </h3>
+                                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm">
+                                    <div><span class="text-roba-cream/65">בנק:</span> <strong class="text-white">בנק דיסקונט</strong></div>
+                                    <div><span class="text-roba-cream/65">סניף:</span> <strong class="text-white">153</strong></div>
+                                    <div><span class="text-roba-cream/65">מספר חשבון:</span> <strong class="text-white" dir="ltr">195597860</strong></div>
+                                    <div><span class="text-roba-cream/65">על שם:</span> <strong class="text-white">אליהו לדיוב</strong></div>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-roba-muted">
+                                <span>ROBA - ביצוע וניהול שיפוצים | מהתוכנית ועד הפרט האחרון.</span>
+                                <span>נספח תוספות ושינויים במהלך הפרויקט</span>
+                            </div>
+                        </footer>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Saved Quotes Modal (Cloud Firestore List) -->
+    <div id="savedQuotesModal" class="no-print fixed inset-0 bg-roba-dark/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-roba-border overflow-hidden">
+            <div class="bg-roba-dark text-roba-cream px-6 py-4 flex items-center justify-between border-b-2 border-roba-amber">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="folder-open" class="w-5 h-5 text-roba-amber"></i>
+                    מסמכים שמורים בענן
+                </h3>
+                <button onclick="window.closeSavedQuotesModal()" class="text-roba-cream/70 hover:text-white p-1 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Filter Tabs -->
+            <div class="px-5 pt-4 pb-2 bg-roba-bg/50 border-b border-roba-border flex gap-2">
+                <button type="button" id="saved-filter-all" onclick="window.setSavedFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-roba-dark text-roba-cream cursor-pointer">הכל</button>
+                <button type="button" id="saved-filter-quote" onclick="window.setSavedFilter('quote')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-roba-dark border border-roba-border cursor-pointer">הצעות מקוריות</button>
+                <button type="button" id="saved-filter-addition" onclick="window.setSavedFilter('addition')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-roba-dark border border-roba-border cursor-pointer">דפי תוספות</button>
+            </div>
+            <div id="saved-quotes-list" class="p-5 overflow-y-auto space-y-3 flex-1 bg-roba-bg/50">
+                <!-- Populated from Firestore -->
+            </div>
+        </div>
+    </div>
+<!-- ... existing code ... -->
+        let unsubscribeQuotes = null;
+        let savedQuotesCache = [];
+        let activeDocId = null;
+        let activeAdditionDocId = null;
+        let workspaceMode = 'quote'; // 'quote' | 'addition'
+        let savedFilter = 'all'; // 'all' | 'quote' | 'addition'
+        let authMode = 'login';
+
+        // Initialize Firebase if config is available
+<!-- ... existing code ... -->
+        let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        const DEFAULT_ADDITION_ITEMS = [
+            { id: 101, description: 'הוספת נקודת חשמל וכוח', stage: 'שלב שלד/חשמל', qty: 2, price: 650 }
+        ];
+        let additionItems = JSON.parse(JSON.stringify(DEFAULT_ADDITION_ITEMS));
+
+        // --- Init UI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            loadCustomLogo();
+            resetFormFields(1001, false);
+            resetAdditionFields('01', false);
+            renderItemsEditor();
+            renderAdditionItemsEditor();
+            updatePreview();
+            updateAdditionPreview();
+
+            if (!auth) {
+<!-- ... existing code ... -->
+        // --- Workspace Mode Switcher ---
+        window.switchWorkspaceMode = (mode) => {
+            workspaceMode = mode;
+            const isQuote = mode === 'quote';
+
+            document.getElementById('quote-editor-sections').classList.toggle('hidden', !isQuote);
+            document.getElementById('addition-editor-sections').classList.toggle('hidden', isQuote);
+            document.getElementById('quote-document').classList.toggle('hidden', !isQuote);
+            document.getElementById('quote-document').classList.toggle('flex', isQuote);
+            document.getElementById('addition-document').classList.toggle('hidden', isQuote);
+            document.getElementById('addition-document').classList.toggle('flex', !isQuote);
+
+            const btnQ = document.getElementById('mode-btn-quote');
+            const btnA = document.getElementById('mode-btn-addition');
+            if (isQuote) {
+                btnQ.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-roba-dark text-roba-cream shadow-sm cursor-pointer';
+                btnA.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-roba-muted hover:text-roba-dark hover:bg-roba-sand cursor-pointer';
+                document.getElementById('mode-indicator-pill').textContent = 'מצב פעיל: הצעה מקורית';
+            } else {
+                btnA.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-roba-amber text-roba-dark shadow-sm cursor-pointer';
+                btnQ.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-roba-muted hover:text-roba-dark hover:bg-roba-sand cursor-pointer';
+                document.getElementById('mode-indicator-pill').textContent = 'מצב פעיל: דף תוספות';
+            }
+            updateDocBadge();
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.copyClientFromOriginal = () => {
+            document.getElementById('addRefQuoteNumber').value = document.getElementById('quoteNumber').value.trim();
+            document.getElementById('addClientName').value = document.getElementById('clientName').value.trim();
+            document.getElementById('addClientPhone').value = document.getElementById('clientPhone').value.trim();
+            document.getElementById('addProjectAddress').value = document.getElementById('projectAddress').value.trim();
+            window.updateAdditionPreview();
+            showToast('פרטי הלקוח הועתקו מההצעה המקורית');
+        };
+
+        window.setSavedFilter = (filter) => {
+            savedFilter = filter;
+            ['all', 'quote', 'addition'].forEach(f => {
+                const el = document.getElementById('saved-filter-' + f);
+                if (!el) return;
+                el.className = f === filter
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-roba-dark text-roba-cream cursor-pointer'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-roba-dark border border-roba-border cursor-pointer';
+            });
+            renderSavedQuotesList();
+        };
+
+        // --- Firestore Cloud Persistence (RULE 1 & RULE 2 compliant) ---
+        function subscribeToSavedQuotes() {
+<!-- ... existing code ... -->
+        window.saveQuoteToCloud = async () => {
+            if (!currentUser || !db) {
+                showToast('יש להתחבר כדי לשמור בענן', true);
+                return;
+            }
+            const isAdd = workspaceMode === 'addition';
+            const btn = document.getElementById('save-cloud-btn');
+            btn.disabled = true;
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes');
+
+                if (isAdd) {
+                    const t = calculateAdditionTotals();
+                    const payload = {
+                        docType: 'addition',
+                        addNumber: document.getElementById('addNumber').value.trim() || '01',
+                        addRefQuoteNumber: document.getElementById('addRefQuoteNumber').value.trim(),
+                        addDate: document.getElementById('addDate').value,
+                        clientName: document.getElementById('addClientName').value.trim(),
+                        clientPhone: document.getElementById('addClientPhone').value.trim(),
+                        projectAddress: document.getElementById('addProjectAddress').value.trim(),
+                        quoteSubject: document.getElementById('addSubject').value.trim(),
+                        discountValue: document.getElementById('addDiscountValue').value || '',
+                        discountType: document.getElementById('addDiscountType').value,
+                        includeVat: document.getElementById('addIncludeVat').checked,
+                        quoteNotes: document.getElementById('addNotes').value,
+                        itemsJson: JSON.stringify(additionItems),
+                        grandTotal: t.total,
+                        updatedAt: Date.now()
+                    };
+                    if (activeAdditionDocId) {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes', activeAdditionDocId), payload, { merge: true });
+                        showToast(`דף תוספות #${payload.addNumber} עודכן בענן`);
+                    } else {
+                        const created = await addDoc(colRef, payload);
+                        activeAdditionDocId = created.id;
+                        showToast(`דף תוספות #${payload.addNumber} נשמר בענן!`);
+                    }
+                } else {
+                    const t = calculateTotals();
+                    const payload = {
+                        docType: 'quote',
+                        quoteNumber: document.getElementById('quoteNumber').value.trim() || '1001',
+                        quoteDate: document.getElementById('quoteDate').value,
+                        validityDays: document.getElementById('validityDays').value || '14',
+                        clientName: document.getElementById('clientName').value.trim(),
+                        clientPhone: document.getElementById('clientPhone').value.trim(),
+                        projectAddress: document.getElementById('projectAddress').value.trim(),
+                        quoteSubject: document.getElementById('quoteSubject').value.trim(),
+                        discountValue: document.getElementById('discountValue').value || '',
+                        discountType: document.getElementById('discountType').value,
+                        includeVat: document.getElementById('includeVat').checked,
+                        quoteNotes: document.getElementById('quoteNotes').value,
+                        itemsJson: JSON.stringify(items),
+                        grandTotal: t.total,
+                        updatedAt: Date.now()
+                    };
+                    if (activeDocId) {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes', activeDocId), payload, { merge: true });
+                        showToast(`הצעה #${payload.quoteNumber} עודכנה בענן`);
+                    } else {
+                        const created = await addDoc(colRef, payload);
+                        activeDocId = created.id;
+                        showToast(`הצעה #${payload.quoteNumber} נשמרה בענן!`);
+                    }
+                }
+                updateDocBadge();
+            } catch (err) {
+                console.error(err);
+                showToast('שגיאה בשמירת המסמך בענן', true);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.loadSavedQuote = (docId) => {
+            const q = savedQuotesCache.find(item => item.docId === docId);
+            if (!q) return;
+            if (q.docType === 'addition') {
+                window.switchWorkspaceMode('addition');
+                activeAdditionDocId = q.docId;
+                document.getElementById('addNumber').value = q.addNumber || '01';
+                document.getElementById('addRefQuoteNumber').value = q.addRefQuoteNumber || '';
+                document.getElementById('addDate').value = q.addDate || new Date().toISOString().split('T')[0];
+                document.getElementById('addClientName').value = q.clientName || '';
+                document.getElementById('addClientPhone').value = q.clientPhone || '';
+                document.getElementById('addProjectAddress').value = q.projectAddress || '';
+                document.getElementById('addSubject').value = q.quoteSubject || '';
+                document.getElementById('addDiscountValue').value = q.discountValue || '';
+                document.getElementById('addDiscountType').value = q.discountType || 'amount';
+                document.getElementById('addIncludeVat').checked = q.includeVat !== undefined ? q.includeVat : true;
+                document.getElementById('addNotes').value = q.quoteNotes || '';
+                try {
+                    additionItems = q.itemsJson ? JSON.parse(q.itemsJson) : JSON.parse(JSON.stringify(DEFAULT_ADDITION_ITEMS));
+                } catch {
+                    additionItems = JSON.parse(JSON.stringify(DEFAULT_ADDITION_ITEMS));
+                }
+                renderAdditionItemsEditor();
+                window.updateAdditionPreview();
+                updateDocBadge();
+                window.closeSavedQuotesModal();
+                showToast(`דף תוספות #${q.addNumber || '01'} נטען לעריכה`);
+            } else {
+                window.switchWorkspaceMode('quote');
+                activeDocId = q.docId;
+                document.getElementById('quoteNumber').value = q.quoteNumber || '1001';
+                document.getElementById('quoteDate').value = q.quoteDate || new Date().toISOString().split('T')[0];
+                document.getElementById('validityDays').value = q.validityDays || '14';
+                document.getElementById('clientName').value = q.clientName || '';
+                document.getElementById('clientPhone').value = q.clientPhone || '';
+                document.getElementById('projectAddress').value = q.projectAddress || '';
+                document.getElementById('quoteSubject').value = q.quoteSubject || '';
+                document.getElementById('discountValue').value = q.discountValue || '';
+                document.getElementById('discountType').value = q.discountType || 'amount';
+                document.getElementById('includeVat').checked = q.includeVat !== undefined ? q.includeVat : true;
+                document.getElementById('quoteNotes').value = q.quoteNotes || '';
+                try {
+                    items = q.itemsJson ? JSON.parse(q.itemsJson) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                } catch {
+                    items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                }
+                renderItemsEditor();
+                updatePreview();
+                updateDocBadge();
+                window.closeSavedQuotesModal();
+                showToast(`הצעה #${q.quoteNumber} נטענה לעריכה`);
+            }
+        };
+
+        window.duplicateSavedDoc = async (docId) => {
+            if (!currentUser || !db) return;
+            const src = savedQuotesCache.find(item => item.docId === docId);
+            if (!src) return;
+            const copy = { ...src };
+            delete copy.docId;
+            copy.updatedAt = Date.now();
+            if (copy.docType === 'addition') {
+                copy.addNumber = String((parseInt(copy.addNumber, 10) || 1) + 1).padStart(2, '0');
+            } else {
+                copy.quoteNumber = String((parseInt(copy.quoteNumber, 10) || 1001) + 1);
+            }
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes'), copy);
+                showToast('המסמך שוכפל בהצלחה!');
+            } catch (err) {
+                console.error(err);
+                showToast('שגיאה בשכפול המסמך', true);
+            }
+        };
+
+        window.deleteSavedQuote = async (docId) => {
+            if (!currentUser || !db) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'quotes', docId));
+                if (activeDocId === docId) {
+                    activeDocId = null;
+                    updateDocBadge();
+                }
+                if (activeAdditionDocId === docId) {
+                    activeAdditionDocId = null;
+                    updateDocBadge();
+                }
+                showToast('המסמך נמחק מהענן');
+            } catch (err) {
+                console.error(err);
+                showToast('שגיאה במחיקת המסמך', true);
+            }
+        };
+
+        function renderSavedQuotesList() {
+            const container = document.getElementById('saved-quotes-list');
+            if (!container) return;
+            const filtered = savedQuotesCache.filter(q => {
+                const type = q.docType === 'addition' ? 'addition' : 'quote';
+                if (savedFilter === 'all') return true;
+                return type === savedFilter;
+            });
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-roba-muted">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm font-semibold">אין מסמכים תואמים שמורים בענן</p>
+                        <p class="text-xs mt-1">לחץ על "שמור בענן" כדי לשמור את המסמך הפעיל.</p>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+            container.innerHTML = filtered.map(q => {
+                const isAdd = q.docType === 'addition';
+                const numLabel = isAdd ? `תוספת #${escapeHtml(q.addNumber || '01')}` : `הצעה #${escapeHtml(q.quoteNumber || '1001')}`;
+                const badgeClass = isAdd
+                    ? 'bg-roba-amber text-roba-dark'
+                    : 'bg-roba-dark text-roba-cream';
+                const dateStr = formatDateIL(isAdd ? q.addDate : q.quoteDate);
+                return `
+                <div class="bg-white p-4 rounded-xl border border-roba-border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-roba-amber transition-colors">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="${badgeClass} text-xs font-bold px-2 py-0.5 rounded-md">${numLabel}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-roba-border bg-roba-sand text-roba-dark">${isAdd ? 'דף תוספות' : 'הצעה מקורית'}</span>
+                            <span class="font-bold text-roba-dark text-sm">${escapeHtml(q.clientName || 'ללא שם לקוח')}</span>
+                        </div>
+                        <div class="text-xs text-roba-muted mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                            <span>${dateStr}</span>
+                            ${isAdd && q.addRefQuoteNumber ? `<span>• להצעה #${escapeHtml(q.addRefQuoteNumber)}</span>` : ''}
+                            ${q.quoteSubject ? `<span>• ${escapeHtml(q.quoteSubject)}</span>` : ''}
+                            <span class="font-bold text-roba-dark">• ${formatCurrency(q.grandTotal)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="window.loadSavedQuote('${q.docId}')" class="px-3 py-1.5 bg-roba-cream hover:bg-roba-amber/40 text-roba-dark font-bold rounded-lg text-xs cursor-pointer transition-colors">
+                            טען
+                        </button>
+                        <button onclick="window.duplicateSavedDoc('${q.docId}')" class="p-1.5 text-roba-dark hover:bg-roba-sand rounded-lg cursor-pointer transition-colors" title="שכפל">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="window.deleteSavedQuote('${q.docId}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer transition-colors" title="מחק">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateDocBadge() {
+            const badge = document.getElementById('current-doc-badge');
+            const isSaved = workspaceMode === 'addition' ? !!activeAdditionDocId : !!activeDocId;
+            if (isSaved) {
+                badge.textContent = 'שמור בענן ✓';
+                badge.className = 'text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200';
+            } else {
+                badge.textContent = 'טיוטה חדשה';
+                badge.className = 'text-[11px] font-bold bg-white px-2.5 py-1 rounded-full text-roba-muted border border-roba-border';
+            }
+        }
+<!-- ... existing code ... -->
+        function applyCustomLogo(dataUrl) {
+            const img = document.getElementById('custom-logo-img');
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+            document.getElementById('default-roba-svg').classList.add('hidden');
+            const addImg = document.getElementById('add-custom-logo-img');
+            if (addImg) {
+                addImg.src = dataUrl;
+                addImg.classList.remove('hidden');
+                document.getElementById('add-default-roba-svg').classList.add('hidden');
+            }
+            document.getElementById('removeLogoBtn').classList.remove('hidden');
+        }
+
+        window.removeCustomLogo = () => {
+            localStorage.removeItem(STORAGE_LOGO_KEY);
+            document.getElementById('custom-logo-img').classList.add('hidden');
+            document.getElementById('default-roba-svg').classList.remove('hidden');
+            const addImg = document.getElementById('add-custom-logo-img');
+            if (addImg) {
+                addImg.classList.add('hidden');
+                document.getElementById('add-default-roba-svg').classList.remove('hidden');
+            }
+            document.getElementById('removeLogoBtn').classList.add('hidden');
+            document.getElementById('logoFileInput').value = '';
+        };
+<!-- ... existing code ... -->
+            const notes = document.getElementById('quoteNotes').value.trim();
+            document.getElementById('prev-quoteNotes').textContent = notes;
+            document.getElementById('prev-notes-section').classList.toggle('hidden', !notes);
+        };
+
+        // --- Project Additions Editor & Preview ---
+        window.addAdditionItem = () => {
+            additionItems.push({ id: Date.now() + Math.random(), description: '', stage: '', qty: 1, price: 0 });
+            renderAdditionItemsEditor();
+            window.updateAdditionPreview();
+        };
+
+        window.removeAdditionItem = (id) => {
+            additionItems = additionItems.length <= 1
+                ? [{ id: Date.now(), description: '', stage: '', qty: 1, price: 0 }]
+                : additionItems.filter(i => i.id !== id);
+            renderAdditionItemsEditor();
+            window.updateAdditionPreview();
+        };
+
+        window.updateAdditionItem = (id, field, value) => {
+            const item = additionItems.find(i => i.id === id);
+            if (!item) return;
+            item[field] = (field === 'qty' || field === 'price') ? (parseFloat(value) || 0) : value;
+            window.updateAdditionPreview();
+        };
+
+        function renderAdditionItemsEditor() {
+            const container = document.getElementById('addition-items-editor-container');
+            if (!container) return;
+            container.innerHTML = additionItems.map((item, idx) => `
+                <div class="bg-roba-sand/60 p-3.5 rounded-xl border border-roba-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-roba-amberDark">תוספת #${idx + 1}</span>
+                        <button type="button" onclick="window.removeAdditionItem(${item.id})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1 rounded-lg cursor-pointer">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <input type="text" value="${escapeHtml(item.description)}" oninput="window.updateAdditionItem(${item.id}, 'description', this.value)" placeholder="מה התווסף במהלך הפרויקט?" class="w-full px-3 py-1.5 text-sm bg-white border border-roba-border rounded-lg focus:ring-2 focus:ring-roba-amber outline-none font-semibold">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-medium text-roba-muted mb-0.5">שלב/תאריך</label>
+                            <input type="text" value="${escapeHtml(item.stage)}" oninput="window.updateAdditionItem(${item.id}, 'stage', this.value)" placeholder="אופציונלי" class="w-full px-2 py-1.5 text-xs bg-white border border-roba-border rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-roba-muted mb-0.5">כמות</label>
+                            <input type="number" min="0" step="any" value="${item.qty}" oninput="window.updateAdditionItem(${item.id}, 'qty', this.value)" class="w-full px-2.5 py-1.5 text-sm bg-white border border-roba-border rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-roba-muted mb-0.5">מחיר (₪)</label>
+                            <input type="number" min="0" step="any" value="${item.price}" oninput="window.updateAdditionItem(${item.id}, 'price', this.value)" class="w-full px-2.5 py-1.5 text-sm bg-white border border-roba-border rounded-lg outline-none">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function calculateAdditionTotals() {
+            const subtotal = additionItems.reduce((s, i) => s + ((i.qty || 0) * (i.price || 0)), 0);
+            const discountVal = parseFloat(document.getElementById('addDiscountValue').value) || 0;
+            const discountType = document.getElementById('addDiscountType').value;
+            let discountAmount = discountVal > 0
+                ? (discountType === 'percent' ? subtotal * (discountVal / 100) : discountVal)
+                : 0;
+            discountAmount = Math.min(discountAmount, subtotal);
+            const taxable = subtotal - discountAmount;
+            const includeVat = document.getElementById('addIncludeVat').checked;
+            const vatAmount = includeVat ? taxable * 0.18 : 0;
+            return { subtotal, discountVal, discountType, discountAmount, includeVat, vatAmount, total: taxable + vatAmount };
+        }
+
+        window.updateAdditionPreview = () => {
+            document.getElementById('prev-addNumber').textContent = '#' + (document.getElementById('addNumber').value.trim() || '01');
+            document.getElementById('prev-addDate').textContent = formatDateIL(document.getElementById('addDate').value);
+
+            const refNum = document.getElementById('addRefQuoteNumber').value.trim();
+            document.getElementById('prev-addRefQuoteNumber').textContent = '#' + refNum;
+            document.getElementById('prev-addRef-row').classList.toggle('hidden', !refNum);
+
+            document.getElementById('prev-addClientName').textContent = document.getElementById('addClientName').value.trim() || 'לקוח/ה יקר/ה';
+            const phone = document.getElementById('addClientPhone').value.trim();
+            const prevPhone = document.getElementById('prev-addClientPhone');
+            prevPhone.textContent = phone ? `טלפון: ${phone}` : '';
+            prevPhone.classList.toggle('hidden', !phone);
+
+            const addr = document.getElementById('addProjectAddress').value.trim();
+            const prevAddr = document.getElementById('prev-addProjectAddress');
+            prevAddr.textContent = addr ? `כתובת הפרויקט: ${addr}` : '';
+            prevAddr.classList.toggle('hidden', !addr);
+
+            const subj = document.getElementById('addSubject').value.trim();
+            document.getElementById('prev-addSubject').textContent = subj;
+            document.getElementById('prev-addSubject-box').classList.toggle('hidden', !subj);
+
+            document.getElementById('prev-add-items-body').innerHTML = additionItems.map((item, idx) => `
+                <tr class="hover:bg-roba-sand/40">
+                    <td class="py-3.5 px-3 text-center text-roba-muted font-medium">${idx + 1}</td>
+                    <td class="py-3.5 px-3 font-bold text-roba-dark">${escapeHtml(item.description) || '<span class="text-roba-muted/50">ללא תיאור</span>'}</td>
+                    <td class="py-3.5 px-3 text-center text-xs text-roba-muted">${escapeHtml(item.stage || '-')}</td>
+                    <td class="py-3.5 px-3 text-center font-medium text-roba-charcoal">${item.qty || 0}</td>
+                    <td class="py-3.5 px-3 text-left font-medium text-roba-charcoal">${formatCurrency(item.price)}</td>
+                    <td class="py-3.5 px-3 text-left font-extrabold text-roba-dark">${formatCurrency((item.qty || 0) * (item.price || 0))}</td>
+                </tr>
+            `).join('');
+
+            const t = calculateAdditionTotals();
+            document.getElementById('prev-add-subtotal').textContent = formatCurrency(t.subtotal);
+
+            const discRow = document.getElementById('prev-add-discount-row');
+            discRow.classList.toggle('hidden', t.discountAmount <= 0);
+            discRow.classList.toggle('flex', t.discountAmount > 0);
+            document.getElementById('prev-add-discount-label').textContent = t.discountType === 'percent' ? `הנחה (${t.discountVal}%):` : 'הנחה:';
+            document.getElementById('prev-add-discount-amount').textContent = '-' + formatCurrency(t.discountAmount);
+
+            const vatRow = document.getElementById('prev-add-vat-row');
+            const vatExRow = document.getElementById('prev-add-vat-exempt-row');
+            vatRow.classList.toggle('hidden', !t.includeVat);
+            vatRow.classList.toggle('flex', t.includeVat);
+            vatExRow.classList.toggle('hidden', t.includeVat);
+            vatExRow.classList.toggle('flex', !t.includeVat);
+            document.getElementById('prev-add-vat-amount').textContent = formatCurrency(t.vatAmount);
+
+            document.getElementById('prev-add-total').textContent = formatCurrency(t.total);
+
+            const notes = document.getElementById('addNotes').value.trim();
+            document.getElementById('prev-addNotes').textContent = notes;
+            document.getElementById('prev-add-notes-section').classList.toggle('hidden', !notes);
+        };
+
+        // --- Actions ---
+        window.handlePrint = () => window.print();
+
+        window.shareWhatsApp = () => {
+            if (workspaceMode === 'addition') {
+                const aNum = document.getElementById('addNumber').value.trim() || '01';
+                const refNum = document.getElementById('addRefQuoteNumber').value.trim();
+                const client = document.getElementById('addClientName').value.trim() || 'לקוח/ה יקר/ה';
+                const subj = document.getElementById('addSubject').value.trim();
+                const t = calculateAdditionTotals();
+
+                let msg = `שלום, מצורף נספח תוספות במהלך הפרויקט מאת *ROBA - ביצוע וניהול שיפוצים*\n`;
+                msg += `תוספת מס׳ #${aNum}${refNum ? ` (מתייחס להצעה #${refNum})` : ''}\n`;
+                msg += `לכבוד: ${client}\n`;
+                if (subj) msg += `כותרת: ${subj}\n`;
+                msg += `\n*סה״כ תוספות לתשלום:* ${formatCurrency(t.total)} ${t.includeVat ? '(כולל מע״מ)' : '(פטור/ללא מע״מ)'}\n\n`;
+                msg += `*פרטי בנק להעברה בנקאית:*\n`;
+                msg += `בנק דיסקונט | סניף 153 | חשבון 195597860\n`;
+                msg += `על שם: אליהו לדיוב\n\n`;
+                msg += `ח.פ: 315700302\n`;
+                msg += `אליהו לדיוב: 058-687-1997\n`;
+                msg += `בניהו שמואל: 050-333-3598\n`;
+                msg += `_מהתוכנית ועד הפרט האחרון._`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+                return;
+            }
+
+            const qNum = document.getElementById('quoteNumber').value.trim() || '1001';
+<!-- ... existing code ... -->
+        function resetAdditionFields(nextAddNum, emptyItems = true) {
+            activeAdditionDocId = null;
+            document.getElementById('addNumber').value = nextAddNum;
+            document.getElementById('addRefQuoteNumber').value = '';
+            document.getElementById('addDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('addClientName').value = '';
+            document.getElementById('addClientPhone').value = '';
+            document.getElementById('addProjectAddress').value = '';
+            document.getElementById('addSubject').value = '';
+            document.getElementById('addDiscountValue').value = '';
+            document.getElementById('addIncludeVat').checked = true;
+            document.getElementById('addNotes').value = 'התוספות המפורטות לעיל הינן בנוסף להצעת המחיר המקורית, וייגבו בנפרד בהתאם להתקדמות העבודה.';
+            additionItems = emptyItems
+                ? [{ id: Date.now(), description: '', stage: '', qty: 1, price: 0 }]
+                : JSON.parse(JSON.stringify(DEFAULT_ADDITION_ITEMS));
+            updateDocBadge();
+        }
+
+        window.confirmReset = () => {
+            if (workspaceMode === 'addition') {
+                const cur = parseInt(document.getElementById('addNumber').value, 10) || 1;
+                resetAdditionFields(String(cur + 1).padStart(2, '0'), true);
+                renderAdditionItemsEditor();
+                window.updateAdditionPreview();
+            } else {
+                const cur = parseInt(document.getElementById('quoteNumber').value, 10) || 1001;
+                resetFormFields(cur + 1, true);
+                renderItemsEditor();
+                updatePreview();
+            }
+            window.closeResetModal();
+        };
+    </script>
+</body>
+</html>
